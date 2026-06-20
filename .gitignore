@@ -1,0 +1,30 @@
+# Maven build target
+target/
+
+# Local database directories and H2 runtime files
+data/
+*.mv.db
+*.trace.db
+
+# IDE configurations
+.idea/
+*.iml
+*.iws
+*.ipr
+.settings/
+.classpath
+.project
+.factorypath
+.vscode/
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Agent modernization log files
+.github/modernize/

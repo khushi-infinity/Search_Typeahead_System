@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Typeahead System | Performance Dashboard</title>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background blur decoration -->
+    <div class="bg-bubble bubble-purple"></div>
+    <div class="bg-bubble bubble-blue"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <h1>Search Typeahead</h1>
+            </div>
+            <div class="tagline">Distributed Hashing Cache &amp; Batch-Write Demonstration</div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Left Column: Search Workstation -->
+            <section class="card workstation-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-magnifying-glass header-icon"></i>Search Workstation</h2>
+                    <div class="mode-toggle-container">
+                        <span class="toggle-label basic-label active">Basic (All-time)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="ranking-mode-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="toggle-label trending-label">Trending (Recency)</span>
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Type to search..." autocomplete="off" aria-label="Search box">
+                        <button id="clear-btn" class="clear-button" title="Clear search" style="display: none;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <button id="search-submit-btn" class="search-button">Search</button>
+                    </div>
+
+                    <!-- Suggestion Dropdown -->
+                    <div id="suggestions-dropdown" class="suggestions-dropdown" style="display: none;">
+                        <ul id="suggestions-list" class="suggestions-list">
+                            <!-- suggestions populated by js -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Mock Response Viewer -->
+                <div class="response-viewer">
+                    <h3>Response Logs</h3>
+                    <div id="response-output" class="response-output placeholder">
+                        <i class="fa-solid fa-terminal prompt-icon"></i> Waiting for search submissions...
+                    </div>
+                </div>
+
+                <!-- Active Trending Searches (Sliding Window List) -->
+                <div class="trending-section">
+                    <h3><i class="fa-solid fa-fire text-orange"></i> Live Recency Window Trends (Last 10m)</h3>
+                    <ul id="trending-list" class="trending-list">
+                        <li class="empty-trend">No recent searches recorded yet. Try submitting searches!</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Right Column: System Performance Metrics -->
+            <section class="metrics-column">
+                
+                <!-- Caching Node Routing Map & Debugger -->
+                <div class="card cache-router-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-circle-nodes header-icon"></i>Consistent Hashing Ring</h2>
+                    </div>
+                    
+                    <div class="debug-details">
+                        <div class="debug-grid">
+                            <div class="debug-item">
+                                <span class="debug-label">Prefix Typed</span>
+                                <span id="debug-prefix" class="debug-value">-</span>
+                            </div>
+                            <div class="debug-item">
+                                <span class="debug-label">Computed Hash</span>
+                                <span id="debug-hash" class="debug-value monospace">-</span>
+                            </div>
+                            <div class="debug-item">
+                                <span class="debug-label">Target Node</span>
+                                <span id="debug-node" class="debug-value highlight">-</span>
+                            </div>
+                            <div class="debug-item">
+                                <span class="debug-label">Cache State</span>
+                                <span id="debug-state" class="debug-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Node Map -->
+                    <div class="node-visualization">
+                        <div class="node-viz-container">
+                            <div class="node-dot" id="dot-node1">
+                                <div class="dot"></div>
+                                <span class="node-name">CacheNode-1</span>
+                                <span class="node-size" id="size-node1">0 keys</span>
+                            </div>
+                            <div class="node-dot" id="dot-node2">
+                                <div class="dot"></div>
+                                <span class="node-name">CacheNode-2</span>
+                                <span class="node-size" id="size-node2">0 keys</span>
+                            </div>
+                            <div class="node-dot" id="dot-node3">
+                                <div class="dot"></div>
+                                <span class="node-name">CacheNode-3</span>
+                                <span class="node-size" id="size-node3">0 keys</span>
+                            </div>
+                            <div class="node-dot" id="dot-node4">
+                                <div class="dot"></div>
+                                <span class="node-name">CacheNode-4</span>
+                                <span class="node-size" id="size-node4">0 keys</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latency & Database Metrics -->
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-simple header-icon"></i>System Performance Metrics</h2>
+                        <button id="clear-cache-btn" class="danger-btn" title="Clear Cache Nodes">
+                            <i class="fa-solid fa-trash-can"></i> Clear Caches
+                        </button>
+                    </div>
+
+                    <!-- Stat Counters -->
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-icon purple-bg"><i class="fa-solid fa-gauge-high"></i></span>
+                            <div class="stat-data">
+                                <span class="stat-value monospace" id="stat-latency-avg">0.00 ms</span>
+                                <span class="stat-label">Avg Read Latency</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon indigo-bg"><i class="fa-solid fa-gauge-high"></i></span>
+                            <div class="stat-data">
+                                <span class="stat-value monospace" id="stat-latency-p95">0.00 ms</span>
+                                <span class="stat-label">p95 Read Latency</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon green-bg"><i class="fa-solid fa-percentage"></i></span>
+                            <div class="stat-data">
+                                <span class="stat-value monospace" id="stat-cache-hit-rate">0.0%</span>
+                                <span class="stat-label">Cache Hit Rate</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon blue-bg"><i class="fa-solid fa-database"></i></span>
+                            <div class="stat-data">
+                                <span class="stat-value monospace" id="stat-db-reads">0</span>
+                                <span class="stat-label">Database Reads</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Batch Writes Statistics -->
+                    <div class="batch-write-analytics">
+                        <h3><i class="fa-solid fa-network-wired"></i> Asynchronous Write Batching</h3>
+                        
+                        <div class="savings-container">
+                            <div class="savings-circle">
+                                <span id="stat-batch-savings">0%</span>
+                                <span class="savings-label">Writes Saved</span>
+                            </div>
+                            <div class="batch-details">
+                                <div class="batch-detail-row">
+                                    <span>Search Submissions:</span>
+                                    <span class="monospace bold" id="stat-searches-logical">0</span>
+                                </div>
+                                <div class="batch-detail-row">
+                                    <span>Physical DB Writes:</span>
+                                    <span class="monospace bold text-yellow" id="stat-writes-db">0</span>
+                                </div>
+                                <div class="batch-detail-row">
+                                    <span>Write Batch Interval:</span>
+                                    <span class="monospace">5 seconds</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar of Write Reduction -->
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-info">
+                                <span>Write Reduction Efficiency</span>
+                                <span id="stat-reduction-bar-label">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="stat-reduction-bar-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
